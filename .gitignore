@@ -4,3 +4,6 @@ index.html
 dist/
 *.zip
 *.bak*.html
+private_key*
+llave_privada*
+*PRIVADO*

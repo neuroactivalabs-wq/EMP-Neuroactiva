@@ -1,5 +1,5 @@
 /* EMP service worker: shell offline-first con actualización en segundo plano */
-const V='emp-v22';
+const V='emp-v23';
 const SHELL=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 /* Cloudflare redirige /index.html -> /; una respuesta "redirected" no puede servirse a una navegación (ERR_FAILED) */
 const clean=async res=>{if(!res||!res.redirected)return res;const b=await res.blob();return new Response(b,{status:200,statusText:'OK',headers:res.headers})};

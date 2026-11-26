@@ -4,8 +4,9 @@ PWA offline-first (un solo archivo) para microemprendedores que venden por Whats
 Por Jesús Barrios · Neuroactiva Labs.
 
 ## Compilar
-1. Crea `secret.txt` con tu clave privada de licencias (NO se sube al repo).
-2. `python3 build.py` genera `index.html`.
-3. Publica `index.html`, `sw.js`, `manifest.webmanifest` e `icons/` (Cloudflare Pages: emp-neuroactiva).
+1. `python3 build.py` genera `dist/` (index.html, sw.js, manifest e iconos). No necesita ninguna clave.
+2. Publica la carpeta `dist/` (Cloudflare Pages: emp-neuroactiva). Si se conecta a Git: comando `python3 build.py`, salida `dist`.
 
-`generador-licencias.html` (privado) se genera a partir de `gen_tpl.html` y la clave; nunca lo publiques.
+## Licencias (firma ECDSA)
+- La app solo contiene la llave PÚBLICA (`lic.js`): comprueba códigos, no puede crearlos.
+- La llave PRIVADA (`private_key.json`) NO está en el repositorio ni se publica. Con ella, `python3 build_generador.py` crea `generador-licencias.html` (privado).

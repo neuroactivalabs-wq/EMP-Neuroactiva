@@ -3,19 +3,21 @@
 h1{font-size:22px;margin:0 0 4px}.warn{background:#3b1d1d;border:1px solid #D93636;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 18px}
 label{display:block;font-size:13px;color:#C9CEF5;margin:12px 0 5px}input{width:100%;padding:13px;border-radius:12px;border:1.5px solid #2b3160;background:#151A33;color:#fff;font:inherit;text-transform:uppercase}
 input#nm{text-transform:none}button{width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:700;margin-top:12px;background:#6BFDFD;color:#0B0F2A}button.g{background:#1FA855;color:#fff}button.s{background:#232850;color:#C9CEF5}
-.out{background:#151A33;border-radius:14px;padding:16px;margin-top:16px;text-align:center}.code{font-size:30px;font-weight:800;letter-spacing:2px;color:#6BFDFD}
+.out{background:#151A33;border-radius:14px;padding:16px;margin-top:16px;text-align:center}.code{font-size:14px;font-weight:700;word-break:break-all;color:#6BFDFD}
 .h{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #232850;font-size:14px;color:#C9CEF5}</style></head><body>
-<h1>Generador de licencias EMP</h1><div class="warn"><b>Archivo privado.</b> Contiene tu clave secreta: no lo subas, no lo compartas ni lo envíes a clientes. Si se filtra, cualquiera puede crear códigos.</div>
+<h1>Generador de licencias EMP</h1><div class="warn"><b>Archivo privado.</b> Contiene tu llave privada: no lo subas a GitHub ni a Cloudflare, no lo compartas ni lo envíes a clientes. Si se filtra, cualquiera puede crear códigos.</div>
 <label>ID del dispositivo del cliente (8 caracteres)</label><input id="id" placeholder="XXXX-XXXX" autocomplete="off"><label>Cliente (para tu registro)</label><input id="nm" placeholder="Nombre o teléfono">
 <button id="go">Generar código</button><div id="out"></div><h3 style="margin-top:26px">Códigos emitidos</h3><div id="hist"></div>
 <script>
 __LIC__
+const PRIV=__PRIV__;
+async function licSign(did){const k=await crypto.subtle.importKey('jwk',PRIV,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);return licFmt(sigEnc(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,sigMsg(did)))))}
 const $=s=>document.querySelector(s);let H=[];try{H=JSON.parse(localStorage.getItem('emp_gen')||'[]')}catch(e){}
 function draw(){$('#hist').innerHTML=H.length?H.map(h=>'<div class="h"><span>'+h.id+' · '+h.nm+'</span><span>'+h.code+'</span></div>').join(''):'<div class="h">Aún no has emitido ninguno</div>'}
 let last='';
-$('#go').onclick=()=>{const raw=nid($('#id').value);if(raw.length!==8){$('#out').innerHTML='<div class="out" style="color:#ff8a8a">El ID debe tener 8 caracteres (ej. 7K3M-9QX2).</div>';return}
- const code=licFmt(licFor(raw));last=code;H.unshift({ts:Date.now(),id:raw.slice(0,4)+'-'+raw.slice(4),nm:$('#nm').value||'—',code});localStorage.setItem('emp_gen',JSON.stringify(H));draw();
- const msg='¡Gracias por tu compra! Tu código de activación de EMP es: '+code+'\nPégalo en Más → Activar EMP.';
+$('#go').onclick=async()=>{const raw=nid($('#id').value);if(raw.length!==8){$('#out').innerHTML='<div class="out" style="color:#ff8a8a">El ID debe tener 8 caracteres (ej. 7K3M-9QX2).</div>';return}
+ let code;try{code=await licSign(raw)}catch(e){$('#out').innerHTML='<div class="out" style="color:#ff8a8a">Tu navegador no pudo firmar. Abre este archivo con Chrome.</div>';return}last=code;H.unshift({ts:Date.now(),id:raw.slice(0,4)+'-'+raw.slice(4),nm:$('#nm').value||'—',code});localStorage.setItem('emp_gen',JSON.stringify(H));draw();
+ const msg='¡Gracias por tu compra! Tu código de activación de EMP es: '+code+'\nCópialo COMPLETO y pégalo en Más → Activar EMP.';
  $('#out').innerHTML='<div class="out"><div class="muted">Código para '+raw.slice(0,4)+'-'+raw.slice(4)+'</div><div class="code">'+code+'</div><button class="s" id="cp">Copiar mensaje</button><button class="g" id="wa">Enviar por WhatsApp</button></div>';
  $('#cp').onclick=()=>navigator.clipboard.writeText(msg).then(()=>$('#cp').textContent='¡Copiado!');$('#wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')};
 draw();

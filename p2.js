@@ -2,14 +2,15 @@
 const SELLER={name:'Neuro Gestión Empresarial',phone:'50764387978'},TRIAL={sales:30},PRICE='$4.99 USD';
 let DID=ls.get('emp_dev');if(!DID||DID.length!==8){DID=newDid();ls.set('emp_dev',DID)}
 const dFmt=d=>d.slice(0,4)+'-'+d.slice(4);
-function licOK(code){let c=nid(code);if(c.length===13&&c.indexOf('EMP')===0)c=c.slice(3);return c.length===10&&c===licFor(DID)}
-let LIC=licOK(ls.get('emp_lic'));
+const licOK=code=>licVerify(DID,code);
+let LIC=false;
+licVerify(DID,ls.get('emp_lic')).then(ok=>{if(ok){LIC=true;setTimeout(()=>{try{render();pill()}catch(e){}},300)}});
 const licensed=()=>LIC;
 function pill(){const el=$('#pill');if(!el)return;if(LIC)el.classList.add('hide');else{el.classList.remove('hide');el.textContent='Prueba '+(db.cfg.sold||0)+'/'+TRIAL.sales}}
 function licCard(){if(LIC)return'<div class="card row"><span style="font-size:22px">✅</span><div><b>EMP activado</b><div class="muted">Licencia vitalicia en este dispositivo</div></div></div>';
  return'<button class="menu" style="border-color:var(--acc);background:var(--accs)" data-a="lic"><span>🔑</span><span>Activar EMP · '+PRICE+'<small>Prueba: '+(db.cfg.sold||0)+'/'+TRIAL.sales+' ventas · catálogo ilimitado</small></span></button>'}
 Object.assign(A,{lic(){openLic()},licid(){copy(dFmt(DID))},
- licgo(){const c=val('l_code');if(!licOK(c))return toast('Código incorrecto. Debe ser el de este dispositivo.');ls.set('emp_lic',nid(c));LIC=true;closeSheet(sheetEl('lic'));render();toast('¡EMP activado! Gracias por apoyarnos')}});
+ async licgo(){const c=val('l_code');if(!(await licOK(c)))return toast('Código incorrecto. Debe ser el de este dispositivo y estar completo.');ls.set('emp_lic',nid(c));LIC=true;closeSheet(sheetEl('lic'));render();toast('¡EMP activado! Gracias por apoyarnos')}});
 
 /* ---------- cobro libre y vuelto ---------- */
 function openFree(){sheet('<h3>Cobro libre</h3><p class="muted" style="margin-top:-6px">Para mano de obra, encargos o algo que no está en tu catálogo.</p><span class="lb">Concepto</span><input id="fr_name" maxlength="60" placeholder="Ej. Mano de obra frenos"><span class="lb">Monto ('+esc(db.cfg.cur)+')</span><input id="fr_amt" inputmode="decimal" placeholder="0"><button class="btn pri" data-a="frgo">Agregar al pedido</button><button class="btn ghost" data-a="sclose">Cancelar</button>','free')}
